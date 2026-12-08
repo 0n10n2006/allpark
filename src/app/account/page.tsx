@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AccountView } from "@/components/account/account-view";
+import { phoneAuthEnabled } from "@/server/auth/sms";
 
 export const metadata: Metadata = { title: "Your account" };
 
@@ -9,7 +10,7 @@ export default function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-3xl font-bold">Your account</h1>
-      <AccountView />
+      <AccountView phoneVerificationAvailable={phoneAuthEnabled()} />
     </div>
   );
 }

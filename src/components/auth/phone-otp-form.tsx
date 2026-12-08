@@ -7,11 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api-client";
 
-function message(e: unknown, fallback: string) {
+const reasonOf = (e: ApiError) => (e.details as { reason?: string } | undefined)?.reason;
+
+function message(e: unknown, fallback: string, signedIn: boolean) {
   if (!(e instanceof ApiError)) return fallback;
   if (e.status === 429) return "Too many attempts. Wait a few minutes, then request a new code.";
-  if (e.status === 503) return "Phone sign-in isn't available yet. Use email instead.";
-  if (e.code === "conflict") return "This number is already verified on another account.";
+  if (e.status === 503)
+    return signedIn
+      ? "Phone verification isn't available yet."
+      : "Phone sign-in isn't available yet. Use email instead.";
+  if (reasonOf(e) === "account_suspended")
+    return "This number belongs to a suspended account. Contact support.";
+  if (reasonOf(e) === "phone_in_use") return "This number is already verified on another account.";
   return e.issues[0]?.message ?? e.message ?? fallback;
 }
 
@@ -22,11 +29,14 @@ function message(e: unknown, fallback: string) {
 export function PhoneOtpForm({
   initialPhone = "",
   lockPhone = false,
+  signedIn = false,
   submitLabel = "Text me a code",
   onVerified,
 }: {
   initialPhone?: string;
   lockPhone?: boolean;
+  /** Verifying a number on the caller's own account, rather than signing in. */
+  signedIn?: boolean;
   submitLabel?: string;
   onVerified: (result: PhoneOtpVerifyResponse, phone: string) => void;
 }) {
@@ -36,7 +46,15 @@ export function PhoneOtpForm({
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Signed out, the number is saved unverified on some account: ask before creating a new one.
+  const [askNewAccount, setAskNewAccount] = useState(false);
   const errorId = `${uid}-error`;
+
+  const errorText = error && (
+    <p id={errorId} role="alert" className="text-destructive text-sm">
+      {error}
+    </p>
+  );
 
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
@@ -47,33 +65,65 @@ export function PhoneOtpForm({
       setStep("code");
       setCode("");
     } catch (err) {
-      setError(message(err, "Couldn't send a code. Try again."));
+      setError(message(err, "Couldn't send a code. Try again.", signedIn));
     } finally {
       setBusy(false);
     }
   }
 
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
+  async function verify(e?: React.FormEvent, confirmNewAccount = false) {
+    e?.preventDefault();
     setBusy(true);
     setError(null);
     try {
       const result = await api<PhoneOtpVerifyResponse>("/api/auth/phone/verify", "POST", {
         phone,
         code,
+        ...(confirmNewAccount && { confirmNewAccount }),
       });
       onVerified(result, phone);
     } catch (err) {
-      setError(message(err, "Couldn't check that code. Try again."));
+      if (err instanceof ApiError && reasonOf(err) === "phone_unverified_on_account")
+        setAskNewAccount(true);
+      else setError(message(err, "Couldn't check that code. Try again.", signedIn));
       setBusy(false);
     }
   }
 
-  const errorText = error && (
-    <p id={errorId} role="alert" className="text-destructive text-sm">
-      {error}
-    </p>
-  );
+  if (askNewAccount)
+    return (
+      <div className="space-y-4" role="status">
+        <p className="text-sm">
+          This number is saved on a ParkShare account but was never verified. If that&apos;s your
+          account, sign in with its email and verify the number from Account instead.
+        </p>
+        <p className="text-muted-foreground text-sm">
+          Otherwise you can create a new account with this number. It will be removed from the other
+          account.
+        </p>
+        {errorText}
+        <Button
+          type="button"
+          className="h-11 w-full"
+          disabled={busy}
+          onClick={() => verify(undefined, true)}
+        >
+          {busy ? "Creating…" : "Create a new account"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full"
+          onClick={() => {
+            setAskNewAccount(false);
+            setStep("phone");
+            setCode("");
+          }}
+        >
+          Cancel
+        </Button>
+      </div>
+    );
 
   if (step === "phone")
     return (

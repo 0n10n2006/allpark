@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
@@ -13,14 +13,6 @@ vi.mock("@/server/db", async () => ({ db: (await import("../setup/db")).testDb }
 
 const key = (e: Endpoint) => `${e.method} ${e.path}`;
 const routeFile = (e: Endpoint) => path.join("src/app", e.path.replace(/:id/g, "[id]"), "route.ts");
-
-// An endpoint is still a stub while its method is wired to notImplemented. Implementing
-// tasks replace that, and the 501 assertions below drop it automatically.
-const isStub = (e: Endpoint) =>
-  new RegExp(String.raw`export const ${e.method}\s*=\s*route\([^;]*notImplemented\s*,?\s*\)`).test(
-    readFileSync(routeFile(e), "utf8"),
-  );
-const stubs = endpoints.filter(isStub);
 
 const loadRoute = (e: Endpoint) =>
   import(/* @vite-ignore */ `@/app${e.path.replace(/:id/g, "[id]")}/route`);
@@ -179,14 +171,12 @@ describe("schemas", () => {
   });
 });
 
-describe("route stubs", () => {
+describe("route auth", () => {
   let renter: string;
-  let everyone: string;
 
   beforeAll(async () => {
     await truncateAll();
     renter = (await seedSession(["RENTER", "HOST"])).cookie;
-    everyone = (await seedSession(["RENTER", "HOST", "ADMIN"])).cookie;
   });
   afterAll(() => testDb.$disconnect());
 
@@ -216,37 +206,4 @@ describe("route stubs", () => {
       expect((await call(e, renter)).status).toBe(403);
     },
   );
-
-  test.each(stubs.map((e) => [key(e), e] as const))(
-    "%s: valid authorized request → 501 not_implemented",
-    async (_k, e) => {
-      const res = await call(e, everyone);
-      expect(res.status).toBe(501);
-      expect((await res.json()).error.code).toBe("not_implemented");
-    },
-  );
-
-  test.each(
-    stubs
-      .filter((e) => e.body && JSON.stringify(examples[key(e)].body) === "{}")
-      .map((e) => [key(e), e] as const),
-  )("%s: POST with no body → 501 (body defaults to {})", async (_k, e) => {
-    const id = (examples[key(e)].params as { id: string } | undefined)?.id ?? "";
-    const mod = await loadRoute(e);
-    const res: Response = await mod[e.method](
-      req(e.path.replace(":id", id), { method: e.method, cookie: everyone }),
-      { params: Promise.resolve(examples[key(e)].params ?? {}) },
-    );
-    expect(res.status).toBe(501);
-  });
-
-  test("invalid body on an authenticated stub → 400, not 501", async () => {
-    const hold = endpoints.find((e) => key(e) === "POST /api/bookings/hold")!;
-    const { POST } = await import("@/app/api/bookings/hold/route");
-    const res = await POST(
-      req(hold.path, { method: "POST", cookie: everyone, body: { quoteId: "x", totalPaise: 1 } }),
-      { params: Promise.resolve({}) },
-    );
-    expect(res.status).toBe(400);
-  });
 });

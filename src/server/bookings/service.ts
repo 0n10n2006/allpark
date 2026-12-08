@@ -290,17 +290,16 @@ export async function bookingFromHold(
   user: CurrentUser,
   holdId: string,
 ): Promise<{ booking: BookingDetail; settled: boolean }> {
-  const rows = await db.$queryRaw<
-    { renterId: string; status: BookingStatus; live: boolean }[]
-  >`SELECT "renterId", status, ("holdExpiresAt" IS NOT NULL AND "holdExpiresAt" > now()) AS live
-    FROM "Booking" WHERE id = ${holdId}::uuid`;
-  const hold = rows[0];
+  // One read: the status code and the returned body always describe the same row state.
+  const hold = await db.booking.findUnique({ where: { id: holdId }, include: detailInclude });
   // Same 404 for a missing hold and someone else's (no existence oracle).
   if (!hold || hold.renterId !== user.id) throw new HttpError("not_found", "Hold not found");
   if (ACCESS_STATUSES.includes(hold.status))
-    return { booking: await getBooking(holdId, user), settled: true };
-  if (hold.status === "PENDING_PAYMENT" && hold.live)
-    return { booking: await getBooking(holdId, user), settled: false };
+    return { booking: await detail(hold, user), settled: true };
+  // App clock here; the sweeper and the hold-create transaction flip stale holds by DB time.
+  const live = hold.holdExpiresAt !== null && hold.holdExpiresAt > new Date();
+  if (hold.status === "PENDING_PAYMENT" && live)
+    return { booking: await detail(hold, user), settled: false };
   const reason =
     hold.status === "PENDING_PAYMENT" || hold.status === "EXPIRED"
       ? "hold_expired"

@@ -106,3 +106,22 @@ export const DeletionRequestBody = z
 export type DeletionRequestBody = z.infer<typeof DeletionRequestBody>;
 export const DeletionRequestResponse = z.object({ deletionRequestedAt: IsoDateTime });
 export type DeletionRequestResponse = z.infer<typeof DeletionRequestResponse>;
+
+// ── Email (for accounts created by phone) ──
+
+const EmailAddress = z.string().trim().toLowerCase().pipe(z.email().max(254));
+
+/** POST /api/me/email: emails a confirmation link. Only for accounts without an email yet. */
+export const AddEmailBody = z.strictObject({ email: EmailAddress });
+export type AddEmailBody = z.infer<typeof AddEmailBody>;
+
+/** Same shape whether or not a link was sent (no oracle for addresses already in use). */
+export const AddEmailResponse = z.object({ sent: z.literal(true) });
+export type AddEmailResponse = z.infer<typeof AddEmailResponse>;
+
+/** POST /api/me/email/confirm: the link's email and token, submitted while signed in. */
+export const ConfirmEmailBody = z.strictObject({
+  email: EmailAddress,
+  token: z.string().regex(/^[0-9a-f]{64}$/, "Invalid link"),
+});
+export type ConfirmEmailBody = z.infer<typeof ConfirmEmailBody>;

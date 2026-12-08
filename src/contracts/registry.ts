@@ -453,6 +453,22 @@ export const endpoints: Endpoint[] = [
   },
   {
     method: "POST",
+    path: "/api/me/email",
+    auth: "user",
+    task: "FR-01 phone OTP",
+    body: users.AddEmailBody,
+    response: users.AddEmailResponse,
+  },
+  {
+    method: "POST",
+    path: "/api/me/email/confirm",
+    auth: "user",
+    task: "FR-01 phone OTP",
+    body: users.ConfirmEmailBody,
+    response: users.Profile,
+  },
+  {
+    method: "POST",
     path: "/api/me/deletion-request",
     auth: "user",
     task: "T2.5",

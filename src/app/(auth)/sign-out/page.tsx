@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/server/auth";
+import { phoneAuthEnabled } from "@/server/auth/sms";
 
 export const metadata: Metadata = { title: "Sign out" };
 
@@ -16,7 +17,9 @@ export default function SignOutPage() {
         Sign out
       </h1>
       <p className="text-muted-foreground mt-2">
-        You&apos;ll need a new email link to sign back in.
+        {phoneAuthEnabled()
+          ? "To sign back in, use a new email link or a code texted to your phone."
+          : "You'll need a new email link to sign back in."}
       </p>
       <form action={doSignOut} className="mt-6">
         <Button type="submit" className="h-11 w-full">

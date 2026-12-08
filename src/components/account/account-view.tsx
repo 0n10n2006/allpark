@@ -110,7 +110,12 @@ function DeletionRequest({
   );
 }
 
-export function AccountView() {
+export function AccountView({
+  phoneVerificationAvailable,
+}: {
+  /** False until an SMS provider is configured (always false in production today). */
+  phoneVerificationAvailable: boolean;
+}) {
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +149,11 @@ export function AccountView() {
 
   return (
     <div className="space-y-6">
-      <ProfileCard profile={profile} onSaved={setProfile} />
+      <ProfileCard
+        profile={profile}
+        onSaved={setProfile}
+        phoneVerificationAvailable={phoneVerificationAvailable}
+      />
       <VehiclesSection
         initialVehicles={data.vehicles.items}
         initialDefaultId={data.preferences.defaultVehicleId}

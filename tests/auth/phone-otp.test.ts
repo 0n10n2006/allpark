@@ -32,11 +32,24 @@ const requestCode = (phone = PHONE, ip = "203.0.113.7") =>
     }),
     noParams,
   );
-const verify = (code: string, cookie?: string, phone = PHONE) =>
+const verify = (
+  code: string,
+  o: { cookie?: string; ip?: string; phone?: string; confirmNewAccount?: boolean } = {},
+) =>
   verifyRoute(
-    req("/api/auth/phone/verify", { method: "POST", body: { phone, code }, cookie }),
+    req("/api/auth/phone/verify", {
+      method: "POST",
+      body: {
+        phone: o.phone ?? PHONE,
+        code,
+        ...(o.confirmNewAccount !== undefined && { confirmNewAccount: o.confirmNewAccount }),
+      },
+      cookie: o.cookie,
+      headers: { "x-real-ip": o.ip ?? "203.0.113.7" },
+    }),
     noParams,
   );
+const wrongOf = (code: string) => (code === "000000" ? "000001" : "000000");
 const cookieFrom = (res: Response) => res.headers.get("set-cookie")!.split(";")[0];
 
 describe("POST /api/auth/phone/request", () => {
@@ -133,24 +146,101 @@ describe("POST /api/auth/phone/verify (signed out)", () => {
     expect(await testDb.session.count()).toBe(0);
   });
 
-  test("too many wrong guesses burn the code, even the right one afterwards", async () => {
+  test("one client's wrong guesses lock out only that client, not the number's owner", async () => {
     await requestCode();
     const code = lastCode();
-    const wrong = code === "000000" ? "000001" : "000000";
-    for (let i = 0; i < 5; i++) expect((await verify(wrong)).status).toBe(422);
-    expect((await verify(code)).status).toBe(429);
+    for (let i = 0; i < 5; i++)
+      expect((await verify(wrongOf(code), { ip: "198.51.100.66" })).status).toBe(422);
+    expect((await verify(code, { ip: "198.51.100.66" })).status).toBe(429);
+    expect((await verify(code)).status).toBe(200);
+  });
+
+  test("many clients together burn the code after the per-code cap", async () => {
+    await requestCode();
+    const code = lastCode();
+    for (let i = 0; i < 30; i++)
+      expect((await verify(wrongOf(code), { ip: `198.51.100.${Math.floor(i / 5)}` })).status).toBe(
+        422,
+      );
+    expect((await verify(code, { ip: "192.0.2.1" })).status).toBe(429);
     expect(await testDb.verificationToken.count()).toBe(0);
   });
 
-  test("a number another account only typed in (unverified) is not a login key", async () => {
-    const squatter = await seedSession();
-    await testDb.user.update({ where: { id: squatter.user.id }, data: { phone: PHONE } });
+  test("a fresh code starts with fresh counters", async () => {
     await requestCode();
-    const body = PhoneOtpVerifyResponse.parse(await (await verify(lastCode())).json());
-    expect(body.userId).not.toBe(squatter.user.id);
-    expect(body.isNewUser).toBe(true);
-    const s = await testDb.user.findUniqueOrThrow({ where: { id: squatter.user.id } });
-    expect(s.phone).toBeNull();
+    const first = lastCode();
+    for (let i = 0; i < 5; i++) await verify(wrongOf(first));
+    expect((await verify(first)).status).toBe(429);
+    await requestCode();
+    expect((await verify(lastCode())).status).toBe(200);
+  });
+
+  test("a failed SMS send leaves the previous code working", async () => {
+    await requestCode();
+    const code = lastCode();
+    setSmsSenderForTests({
+      send: async () => {
+        throw new Error("provider down");
+      },
+    });
+    expect((await requestCode()).status).toBe(500);
+    setSmsSenderForTests({ send: async (to, text) => void sent.push({ to, text }) });
+    expect((await verify(code)).status).toBe(200);
+  });
+
+  test("accepts the 0-prefixed national form", async () => {
+    await requestCode("098123-45678");
+    expect(sent[0].to).toBe(PHONE);
+    expect((await verify(lastCode(), { phone: "09812345678" })).status).toBe(200);
+  });
+
+  test("a number on a suspended account is refused, and no new account is made", async () => {
+    for (const verified of [true, false]) {
+      await truncateAll();
+      const s = await seedSession();
+      await testDb.user.update({
+        where: { id: s.user.id },
+        data: {
+          phone: PHONE,
+          phoneVerifiedAt: verified ? new Date() : null,
+          suspendedAt: new Date(),
+        },
+      });
+      await requestCode();
+      const res = await verify(lastCode(), { confirmNewAccount: true });
+      expect(res.status).toBe(403);
+      expect((await res.json()).error.details).toEqual({ reason: "account_suspended" });
+      expect(await testDb.user.count()).toBe(1);
+      expect(await testDb.session.count()).toBe(1); // only the seeded one
+      expect((await testDb.user.findUniqueOrThrow({ where: { id: s.user.id } })).phone).toBe(PHONE);
+    }
+  });
+
+  test("number saved unverified on another account: 409 first, new account only when confirmed", async () => {
+    const other = await seedSession();
+    await testDb.user.update({ where: { id: other.user.id }, data: { phone: PHONE } });
+    await requestCode();
+    const code = lastCode();
+
+    const first = await verify(code);
+    expect(first.status).toBe(409);
+    expect((await first.json()).error.details).toEqual({ reason: "phone_unverified_on_account" });
+    expect(first.headers.get("set-cookie")).toBeNull();
+    // Nothing changed, and the code is still usable for the confirmed retry.
+    expect((await testDb.user.findUniqueOrThrow({ where: { id: other.user.id } })).phone).toBe(
+      PHONE,
+    );
+    expect(await testDb.verificationToken.count()).toBe(1);
+
+    const body = PhoneOtpVerifyResponse.parse(
+      await (await verify(code, { confirmNewAccount: true })).json(),
+    );
+    expect(body).toMatchObject({ result: "signed_in", isNewUser: true });
+    expect(body.userId).not.toBe(other.user.id);
+    expect(
+      (await testDb.user.findUniqueOrThrow({ where: { id: other.user.id } })).phone,
+    ).toBeNull();
+    expect(await testDb.auditLog.count({ where: { action: "user.phone_released" } })).toBe(1);
   });
 });
 
@@ -159,7 +249,7 @@ describe("POST /api/auth/phone/verify (signed in)", () => {
     const me = await seedSession();
     await testDb.user.update({ where: { id: me.user.id }, data: { phone: PHONE } });
     await requestCode();
-    const res = await verify(lastCode(), me.cookie);
+    const res = await verify(lastCode(), { cookie: me.cookie });
     expect(res.status).toBe(200);
     expect(res.headers.get("set-cookie")).toBeNull();
     expect(await res.json()).toEqual({ userId: me.user.id, result: "verified", isNewUser: false });
@@ -176,7 +266,7 @@ describe("POST /api/auth/phone/verify (signed in)", () => {
     });
     const me = await seedSession();
     await requestCode();
-    const res = await verify(lastCode(), me.cookie);
+    const res = await verify(lastCode(), { cookie: me.cookie });
     expect(res.status).toBe(409);
     expect((await res.json()).error.details).toEqual({ reason: "phone_in_use" });
   });
@@ -186,7 +276,7 @@ describe("POST /api/auth/phone/verify (signed in)", () => {
     await testDb.user.update({ where: { id: squatter.user.id }, data: { phone: PHONE } });
     const me = await seedSession();
     await requestCode();
-    expect((await verify(lastCode(), me.cookie)).status).toBe(200);
+    expect((await verify(lastCode(), { cookie: me.cookie })).status).toBe(200);
     expect((await testDb.user.findUniqueOrThrow({ where: { id: me.user.id } })).phone).toBe(PHONE);
     expect(
       (await testDb.user.findUniqueOrThrow({ where: { id: squatter.user.id } })).phone,

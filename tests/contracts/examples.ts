@@ -528,6 +528,11 @@ export const examples: Record<
     body: { phone: "+919812345678", code: "042137" },
     response: { userId: ID, result: "signed_in", isNewUser: true },
   },
+  "POST /api/me/email": { body: { email: "Riya@Example.com" }, response: { sent: true } },
+  "POST /api/me/email/confirm": {
+    body: { email: "riya@example.com", token: "a".repeat(64) },
+    response: { ...profile, email: "riya@example.com" },
+  },
   "POST /api/me/deletion-request": { body: {}, response: { deletionRequestedAt: T0 } },
   "GET /api/notifications": {
     query: {},

@@ -62,6 +62,8 @@ Auth `user` = signed-in session; `admin` = ADMIN role. Mutating admin requests r
 | DELETE | `/api/me/vehicles/:id` | user | params: `IdParams` | `DeleteVehicleResponse` | T2.5 |
 | GET | `/api/me/preferences` | user | — | `Preferences` | T2.5 |
 | PATCH | `/api/me/preferences` | user | body: `UpdatePreferencesBody` | `Preferences` | T2.5 |
+| POST | `/api/me/email` | user | body: `AddEmailBody` | `AddEmailResponse` | FR-01 phone OTP |
+| POST | `/api/me/email/confirm` | user | body: `ConfirmEmailBody` | `Profile` | FR-01 phone OTP |
 | POST | `/api/me/deletion-request` | user | body: `DeletionRequestBody` | `DeletionRequestResponse` | T2.5 |
 | GET | `/api/notifications` | user | query: `PaginationQuery` | `ListNotificationsResponse` | T2.6 |
 | POST | `/api/notifications/:id/read` | user | params: `IdParams` | `MarkNotificationReadResponse` | T2.6 |

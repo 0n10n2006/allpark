@@ -1,6 +1,7 @@
 import { PhoneOtpVerifyBody } from "@/contracts";
 import { sessionCookie, verifyPhoneOtp } from "@/server/auth/phone-otp";
 import { getSmsSender, smsNotConfigured } from "@/server/auth/sms";
+import { clientIp } from "@/server/http/rate-limit";
 import { route } from "@/server/http/route";
 
 // FR-01: signed out → signs in (sets the Auth.js session cookie); signed in → verifies the
@@ -11,9 +12,15 @@ export const POST = route(
     body: PhoneOtpVerifyBody,
     rateLimit: { name: "auth.phone.verify", limit: 20, windowSeconds: 600 },
   },
-  async ({ user, body }) => {
+  async ({ req, user, body }) => {
     if (!getSmsSender()) return smsNotConfigured();
-    const { session, ...result } = await verifyPhoneOtp(body.phone, body.code, user);
+    const { session, ...result } = await verifyPhoneOtp(
+      body.phone,
+      body.code,
+      user,
+      clientIp(req.headers),
+      body.confirmNewAccount,
+    );
     return Response.json(result, {
       headers: session ? { "Set-Cookie": sessionCookie(session.token, session.expires) } : {},
     });
