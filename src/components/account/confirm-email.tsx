@@ -7,7 +7,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api-client";
 
 const REASONS: Record<string, string> = {
-  link_invalid: "This link is invalid or has expired. Request a new one from your account.",
+  link_invalid:
+    "This link is invalid or has expired, or you're signed in to a different account. Request a new one from your account.",
   email_in_use: "This email is already used by another ParkShare account.",
   email_already_set: "Your account already has an email.",
 };

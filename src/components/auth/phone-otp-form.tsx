@@ -79,6 +79,7 @@ export function PhoneOtpForm({
       const result = await api<PhoneOtpVerifyResponse>("/api/auth/phone/verify", "POST", {
         phone,
         code,
+        mode: signedIn ? "verify" : "sign_in",
         ...(confirmNewAccount && { confirmNewAccount }),
       });
       onVerified(result, phone);

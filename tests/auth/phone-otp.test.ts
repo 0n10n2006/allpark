@@ -34,7 +34,13 @@ const requestCode = (phone = PHONE, ip = "203.0.113.7") =>
   );
 const verify = (
   code: string,
-  o: { cookie?: string; ip?: string; phone?: string; confirmNewAccount?: boolean } = {},
+  o: {
+    cookie?: string;
+    ip?: string;
+    phone?: string;
+    confirmNewAccount?: boolean;
+    mode?: "sign_in" | "verify";
+  } = {},
 ) =>
   verifyRoute(
     req("/api/auth/phone/verify", {
@@ -42,6 +48,10 @@ const verify = (
       body: {
         phone: o.phone ?? PHONE,
         code,
+        // Signed-in calls in this file mean "verify my number" unless a test says otherwise.
+        ...((o.mode ?? (o.cookie ? "verify" : undefined)) && {
+          mode: o.mode ?? "verify",
+        }),
         ...(o.confirmNewAccount !== undefined && { confirmNewAccount: o.confirmNewAccount }),
       },
       cookie: o.cookie,
@@ -158,12 +168,20 @@ describe("POST /api/auth/phone/verify (signed out)", () => {
   test("many clients together burn the code after the per-code cap", async () => {
     await requestCode();
     const code = lastCode();
-    for (let i = 0; i < 30; i++)
-      expect((await verify(wrongOf(code), { ip: `198.51.100.${Math.floor(i / 5)}` })).status).toBe(
-        422,
-      );
+    for (let i = 0; i < 10; i++)
+      expect((await verify(wrongOf(code), { ip: `198.51.100.${i % 2}` })).status).toBe(422);
     expect((await verify(code, { ip: "192.0.2.1" })).status).toBe(429);
     expect(await testDb.verificationToken.count()).toBe(0);
+  });
+
+  test("at most 10 codes a day per number, even from many clients", async () => {
+    for (let i = 0; i < 12; i++) {
+      const res = await requestCode(PHONE, `198.51.100.${i}`);
+      expect(res.status).toBe(200);
+      // Stay under the hourly cap by moving that counter's window: the daily one keeps counting.
+      await testDb.rateLimit.deleteMany({ where: { key: `otp:${PHONE}` } });
+    }
+    expect(sent).toHaveLength(10);
   });
 
   test("a fresh code starts with fresh counters", async () => {
@@ -245,6 +263,29 @@ describe("POST /api/auth/phone/verify (signed out)", () => {
 });
 
 describe("POST /api/auth/phone/verify (signed in)", () => {
+  test("sign-in mode on a browser signed in as someone else never touches that account", async () => {
+    const someoneElse = await seedSession();
+    await requestCode();
+    const res = await verify(lastCode(), { cookie: someoneElse.cookie, mode: "sign_in" });
+    expect(res.status).toBe(200);
+    const body = PhoneOtpVerifyResponse.parse(await res.json());
+    expect(body).toMatchObject({ result: "signed_in", isNewUser: true });
+    expect(body.userId).not.toBe(someoneElse.user.id);
+    const other = await testDb.user.findUniqueOrThrow({ where: { id: someoneElse.user.id } });
+    expect(other.phone).toBeNull();
+    expect(other.phoneVerifiedAt).toBeNull();
+    // The browser now holds the phone account's session.
+    expect((await getCurrentUser(req("/", { cookie: cookieFrom(res) })))?.id).toBe(body.userId);
+  });
+
+  test("verify mode requires a session (401), and leaves the code usable", async () => {
+    await requestCode();
+    const code = lastCode();
+    const res = await verify(code, { mode: "verify" });
+    expect(res.status).toBe(401);
+    expect(await testDb.verificationToken.count()).toBe(1);
+  });
+
   test("verifies the number on the caller's account without a new session", async () => {
     const me = await seedSession();
     await testDb.user.update({ where: { id: me.user.id }, data: { phone: PHONE } });

@@ -28,10 +28,16 @@ export const PhoneOtpRequestResponse = z.object({
 });
 export type PhoneOtpRequestResponse = z.infer<typeof PhoneOtpRequestResponse>;
 
-/** POST /api/auth/phone/verify. Signed out: signs in (creating the account if new). Signed in: verifies the number on this account. */
+/** POST /api/auth/phone/verify. `mode` picks sign-in (creating the account if new) or verifying the number on the caller's account. */
 export const PhoneOtpVerifyBody = z.strictObject({
   phone: IndianMobile,
   code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  /**
+   * "sign_in" (default): sign in as the number's account, even if this browser holds another
+   * session, so a number is never attached to whoever happens to be signed in. "verify": add the
+   * number to the signed-in caller's account; 401 when signed out.
+   */
+  mode: z.enum(["sign_in", "verify"]).default("sign_in"),
   /**
    * Signed out only: the number is saved, unverified, on another account (409
    * `phone_unverified_on_account`). True creates a new account and removes the number there.

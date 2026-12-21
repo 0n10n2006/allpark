@@ -14,11 +14,15 @@ import type { SmsSender } from "./sms";
 export const OTP_TTL_SECONDS = 10 * 60;
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 3600; // Auth.js default
 const SEND_PER_PHONE_PER_HOUR = 5;
+const SEND_PER_PHONE_PER_DAY = 10;
 const SEND_PER_IP_PER_HOUR = 20;
 /** Guesses one client may make against one code; past it only that client is refused. */
 export const ATTEMPTS_PER_CODE_PER_IP = 5;
-/** Guesses everyone together may make against one code before it is burned (bounds brute force). */
-export const ATTEMPTS_PER_CODE = 30;
+/**
+ * Guesses everyone together may make against one code before it is burned. With at most
+ * SEND_PER_PHONE_PER_DAY codes, a targeted number allows ≤ 100 guesses a day (1 in 10,000).
+ */
+export const ATTEMPTS_PER_CODE = 10;
 // Longer than the code TTL, so a code's counters span at most two fixed windows.
 const ATTEMPT_WINDOW_SECONDS = 3600;
 
@@ -39,11 +43,12 @@ const wrongCode = () =>
  * only after the SMS went out, so a failed send leaves the code the user already has working.
  */
 export async function requestPhoneOtp(phone: string, ip: string, sender: SmsSender) {
-  const [byPhone, byIp] = await Promise.all([
+  const [byPhone, byPhoneDay, byIp] = await Promise.all([
     rateLimit(`otp:${phone}`, SEND_PER_PHONE_PER_HOUR, 3600),
+    rateLimit(`otp.day:${phone}`, SEND_PER_PHONE_PER_DAY, 24 * 3600),
     rateLimit(`otp.ip:${ip}`, SEND_PER_IP_PER_HOUR, 3600),
   ]);
-  if (byPhone.ok && byIp.ok) {
+  if (byPhone.ok && byPhoneDay.ok && byIp.ok) {
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const token = hashCode(phone, code);
     const expires = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
@@ -103,9 +108,9 @@ export type VerifyOutcome = PhoneOtpVerifyResponse & {
 };
 
 /**
- * Verifies the code. Signed in: the number is attached to the caller's account (unless another
- * account has already verified it). Signed out: signs in to the account that verified this number,
- * or creates one. A number someone merely typed into their profile unverified is never a login
+ * Verifies the code. With `current` (mode "verify"): the number is attached to that account
+ * (unless another account has already verified it). Without (mode "sign_in"): signs in to the
+ * account that verified this number, or creates one. A number someone merely typed into their profile unverified is never a login
  * key. Signed out, that case is a 409 (`phone_unverified_on_account`) until the caller confirms a
  * new account, since it may be their own email account; the code stays valid for the retry.
  * Numbers on suspended accounts are refused, so a suspension can't be shed by phone sign-in.

@@ -50,8 +50,16 @@ const ROUTE_CONFIGS: RouteConfig[] = [
   { file: "explore/page.tsx", url: () => "/explore", role: "PUBLIC" },
   { file: "(auth)/sign-in/page.tsx", url: () => "/sign-in", role: "PUBLIC" },
   { file: "(auth)/sign-out/page.tsx", url: () => "/sign-out", role: "PUBLIC" },
+  // Demo-mode only; in this (non-demo) run it renders the not-found page, which is checked too.
+  { file: "dev/sign-in/page.tsx", url: () => "/dev/sign-in", role: "PUBLIC" },
   { file: "listings/[id]/page.tsx", url: (d) => `/listings/${d.publishedListingId}`, role: "PUBLIC" },
   { file: "account/page.tsx", url: () => "/account", role: "RENTER" },
+  // The emailed add-email link: renders the confirm step (confirming needs a button press).
+  {
+    file: "account/verify-email/page.tsx",
+    url: () => `/account/verify-email?email=renter%40example.com&token=${"a".repeat(64)}`,
+    role: "RENTER",
+  },
   { file: "bookings/page.tsx", url: () => "/bookings", role: "RENTER" },
   { file: "bookings/[id]/page.tsx", url: (d) => `/bookings/${d.confirmedBookingId}`, role: "RENTER" },
   { file: "checkout/[bookingId]/page.tsx", url: (d) => `/checkout/${d.holdBookingId}`, role: "RENTER" },
