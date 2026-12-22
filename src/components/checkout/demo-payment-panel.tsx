@@ -122,7 +122,7 @@ export function DemoPaymentPanel({
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <Button
           type="button"
-          className="h-11 flex-1 font-medium"
+          className="h-11 font-medium sm:flex-1"
           disabled={disabled || busy}
           onClick={() => void executePayment(false)}
         >

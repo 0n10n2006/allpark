@@ -35,7 +35,7 @@ export function ActionDialog({
   confirmLabel = "Confirm",
   variant = "default",
   isSubmitting = false,
-  reasonLabel = "Audit Reason (required by FR-13)",
+  reasonLabel = "Reason (required, saved to the audit log)",
   reasonPlaceholder = "Explain why this administrative action is being taken...",
   children,
   onConfirm,

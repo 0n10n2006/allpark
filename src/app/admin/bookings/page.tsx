@@ -168,9 +168,9 @@ function BookingsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Bookings Inspection</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Bookings Inspection</h1>
           <p className="text-muted-foreground text-sm">
-            Lookup bookings by ID, user, or listing. Inspect payments, ledger rows, session events, incidents, and notifications (FR-10 / FR-13).
+            Lookup bookings by ID, user, or listing. Inspect payments, ledger rows, session events, incidents, and notifications.
           </p>
         </div>
       </div>
@@ -349,7 +349,7 @@ function BookingsContent() {
               Booking Detail: {detail?.booking.id.slice(0, 8)}
             </DialogTitle>
             <DialogDescription>
-              Comprehensive support inspection: state, payment status, financial ledger, session events, incidents, and notifications (FR-10).
+              Comprehensive support inspection: state, payment status, financial ledger, session events, incidents, and notifications.
             </DialogDescription>
           </DialogHeader>
 
@@ -394,7 +394,7 @@ function BookingsContent() {
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="font-semibold text-sm">Double-Entry Ledger Trail</h3>
+                    <h2 className="font-semibold text-sm">Double-Entry Ledger Trail</h2>
                     {detail.ledger.length === 0 ? (
                       <p className="text-muted-foreground">No ledger transactions posted for this booking.</p>
                     ) : (

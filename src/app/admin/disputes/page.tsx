@@ -222,9 +222,9 @@ function DisputesContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Disputes Queue & Resolution</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Disputes Queue & Resolution</h1>
           <p className="text-muted-foreground text-sm">
-            Review reported booking disputes, inspect full support timelines, issue capped refunds, and record audit resolutions (FR-10 / FR-13).
+            Review reported booking disputes, inspect full support timelines, issue capped refunds, and record audit resolutions.
           </p>
         </div>
       </div>
@@ -412,7 +412,7 @@ function DisputesContent() {
           <DialogHeader>
             <DialogTitle>Dispute Support Timeline</DialogTitle>
             <DialogDescription>
-              Chronological history of booking session events, payments, notifications, and administrative audit trail (FR-10).
+              Chronological history of booking session events, payments, notifications, and administrative audit trail.
             </DialogDescription>
           </DialogHeader>
 
@@ -423,7 +423,7 @@ function DisputesContent() {
               <div className="rounded-xl border bg-muted/40 p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-sm">Dispute: {detail.category.replace(/_/g, " ")}</h3>
+                    <h2 className="font-semibold text-sm">Dispute: {detail.category.replace(/_/g, " ")}</h2>
                     <p className="text-muted-foreground">{detail.description}</p>
                   </div>
                   <StatusBadge status={detail.status} />

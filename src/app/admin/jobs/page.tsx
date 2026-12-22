@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { ScrollRegion } from "@/components/admin/scroll-region";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ActionDialog } from "@/components/admin/action-dialog";
 import { EmptyState } from "@/components/common/empty-state";
@@ -182,9 +183,9 @@ function JobsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Jobs & Notifications Telemetry</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Jobs & Notifications Telemetry</h1>
           <p className="text-muted-foreground text-sm">
-            Monitor dead/failed background jobs and notification delivery failures. Retry failed operations with required audit reasons (FR-13).
+            Monitor dead/failed background jobs and notification delivery failures. Retry failed operations with required audit reasons.
           </p>
         </div>
       </div>
@@ -192,7 +193,7 @@ function JobsContent() {
       <div className="rounded-xl border bg-muted/40 p-4 flex items-start gap-3">
         <Info className="size-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-xs text-muted-foreground leading-relaxed">
-          <strong>Queue Recovery (FR-13):</strong> Background jobs and notifications are run asynchronously.
+          <strong>Queue recovery:</strong> Background jobs and notifications are run asynchronously.
           Administrators can manually retry DEAD jobs (resetting attempts to 0 and scheduling immediately) or FAILED notifications with an audit reason.
         </p>
       </div>
@@ -271,7 +272,8 @@ function JobsContent() {
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl border bg-card">
-                <Table>
+                <ScrollRegion label="Jobs table">
+                  <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Job Type</TableHead>
@@ -328,7 +330,8 @@ function JobsContent() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                  </Table>
+                </ScrollRegion>
               </div>
 
               {/* Pagination */}
@@ -433,7 +436,8 @@ function JobsContent() {
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl border bg-card">
-                <Table>
+                <ScrollRegion label="Notifications table">
+                  <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Type & Channel</TableHead>
@@ -486,7 +490,8 @@ function JobsContent() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                  </Table>
+                </ScrollRegion>
               </div>
 
               {/* Pagination */}
@@ -531,11 +536,11 @@ function JobsContent() {
         open={!!retryJobTarget}
         onOpenChange={(open) => !open && setRetryJobTarget(null)}
         title="Retry Dead Background Job"
-        description="Re-queue this dead job for execution (status reset to PENDING, attempts reset to 0, runAt now). An audit reason is required for compliance (FR-13)."
+        description="Re-queue this dead job for execution (status reset to PENDING, attempts reset to 0, runAt now). An audit reason is required for compliance."
         confirmLabel="Retry Job"
         variant="default"
         isSubmitting={isRetryingJob}
-        reasonLabel="Audit Reason (Required for FR-13 compliance)"
+        reasonLabel="Reason (required, saved to the audit log)"
         reasonPlaceholder="e.g., Transient network failure resolved, external service restored."
         onConfirm={handleRetryJobSubmit}
       >
@@ -557,11 +562,11 @@ function JobsContent() {
         open={!!retryNotifTarget}
         onOpenChange={(open) => !open && setRetryNotifTarget(null)}
         title="Retry Failed Notification"
-        description="Re-enqueue delivery for this failed notification with the same idempotency key. An audit reason is required for compliance (FR-13)."
+        description="Re-enqueue delivery for this failed notification with the same idempotency key. An audit reason is required for compliance."
         confirmLabel="Retry Notification"
         variant="default"
         isSubmitting={isRetryingNotif}
-        reasonLabel="Audit Reason (Required for FR-13 compliance)"
+        reasonLabel="Reason (required, saved to the audit log)"
         reasonPlaceholder="e.g., Email provider outage resolved, recipient address verified."
         onConfirm={handleRetryNotifSubmit}
       >

@@ -115,9 +115,9 @@ function PaymentsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Payments & Ledger Inspection</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Payments & Ledger Inspection</h1>
           <p className="text-muted-foreground text-sm">
-            Inspect captured payments, gateway order references, signature verification, and refund records (FR-13).
+            Inspect captured payments, gateway order references, signature verification, and refund records.
           </p>
         </div>
       </div>
@@ -249,12 +249,12 @@ function PaymentsContent() {
                     </TableCell>
                     <TableCell>
                       {p.reconciledAt ? (
-                        <div className="flex items-center gap-1 text-xs text-emerald-600">
+                        <div className="flex items-center gap-1 text-xs text-emerald-700">
                           <CheckCircle2 className="size-3" aria-hidden="true" />
                           <span>Reconciled</span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 text-xs text-amber-600">
+                        <div className="flex items-center gap-1 text-xs text-amber-700">
                           <Clock className="size-3" aria-hidden="true" />
                           <span>Unreconciled</span>
                         </div>
@@ -356,7 +356,7 @@ function PaymentsContent() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Receipt className="size-4 text-muted-foreground" aria-hidden="true" />
-                  <h3 className="font-semibold text-sm">Refund History ({selectedPayment.refunds.length})</h3>
+                  <h2 className="font-semibold text-sm">Refund History ({selectedPayment.refunds.length})</h2>
                 </div>
                 {selectedPayment.refunds.length === 0 ? (
                   <p className="text-muted-foreground">No refunds issued against this payment.</p>

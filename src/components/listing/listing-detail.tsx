@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, MapPin, ShieldAlert } from "lucide-react";
 import type { GetAvailabilityResponse, PublicListing, Quote, Vehicle } from "@/contracts";
 import { ReportDialog } from "@/components/reports/report-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatINR } from "@/lib/money";
 import { formatIST, startOfDayIST } from "@/lib/time";
@@ -174,7 +175,12 @@ export function ListingDetail({
         </div>
       </div>
 
-      <aside aria-labelledby="book-title" className="lg:sticky lg:top-24 lg:self-start">
+      <aside
+        id="book"
+        tabIndex={-1}
+        aria-labelledby="book-title"
+        className="scroll-mt-4 outline-none lg:sticky lg:top-24 lg:self-start"
+      >
         <BookingPanel
           listingId={listing.id}
           offered={offered}
@@ -182,7 +188,34 @@ export function ListingDetail({
           allowedVehicleTypes={listing.vehicleTypes}
         />
       </aside>
+
+      {offered[0] ? <MobileBookBar from={offered[0]} /> : null}
     </article>
+  );
+}
+
+/**
+ * Below lg the booking panel sits after all the listing details, so keep a
+ * short price-and-action bar fixed above the bottom navigation that jumps to it.
+ */
+function MobileBookBar({ from }: { from: OfferedRental }) {
+  return (
+    <>
+      {/* Room for the bar, so it never covers the end of the page. */}
+      <div aria-hidden="true" className="h-16 lg:hidden" />
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 fixed inset-x-0 bottom-[calc(3.5rem+1px)] z-10 border-t backdrop-blur md:bottom-0 lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 md:px-6">
+          <p className="text-sm">
+            <span className="text-muted-foreground">From </span>
+            <strong className="text-base">{formatINR(from.paise)}</strong>
+            <span className="text-muted-foreground"> / {from.unit}</span>
+          </p>
+          <a href="#book" className={buttonVariants({ className: "h-11 px-5" })}>
+            Book this space
+          </a>
+        </div>
+      </div>
+    </>
   );
 }
 

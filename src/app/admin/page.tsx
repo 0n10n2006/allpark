@@ -19,7 +19,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Operations Dashboard</h2>
+        <h1 className="text-2xl font-bold tracking-tight">Operations Dashboard</h1>
         <p className="text-muted-foreground text-sm">
           Real-time queue health and action items requiring administrative attention.
         </p>
@@ -33,9 +33,9 @@ export default function AdminDashboardPage() {
         <div className="flex items-start gap-3">
           <Shield className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div className="space-y-1">
-            <h3 id="compliance-notice-heading" className="text-sm font-semibold">
-              Administrative Compliance (FR-11 & FR-13)
-            </h3>
+            <h2 id="compliance-notice-heading" className="text-sm font-semibold">
+              Administrative Compliance
+            </h2>
             <p className="text-muted-foreground text-xs leading-relaxed">
               Every mutating operation in this console requires a documented, substantive reason. All
               actions, decisions, targets, and actor IDs are durably appended to the immutable AuditLog.
@@ -60,7 +60,7 @@ async function DashboardStats() {
       description: "Disputes awaiting review or resolution",
       href: "/admin/disputes",
       icon: AlertTriangle,
-      color: stats.openDisputesCount > 0 ? "text-amber-600" : "text-muted-foreground",
+      color: stats.openDisputesCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.openDisputesCount > 0 ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground",
     },
     {
@@ -69,7 +69,7 @@ async function DashboardStats() {
       description: "User or listing reports flagged for moderation",
       href: "/admin/reports",
       icon: Flag,
-      color: stats.openReportsCount > 0 ? "text-red-600" : "text-muted-foreground",
+      color: stats.openReportsCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.openReportsCount > 0 ? "bg-red-100 text-red-900" : "bg-muted text-muted-foreground",
     },
     {
@@ -78,7 +78,7 @@ async function DashboardStats() {
       description: "Host identity verifications submitted",
       href: "/admin/users?hostVerificationStatus=PENDING",
       icon: UserCheck,
-      color: stats.pendingHostVerificationsCount > 0 ? "text-blue-600" : "text-muted-foreground",
+      color: stats.pendingHostVerificationsCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.pendingHostVerificationsCount > 0 ? "bg-blue-100 text-blue-900" : "bg-muted text-muted-foreground",
     },
     {
@@ -87,7 +87,7 @@ async function DashboardStats() {
       description: "Host payouts awaiting bank transfer recording",
       href: "/admin/payouts",
       icon: IndianRupee,
-      color: stats.pendingPayoutsCount > 0 ? "text-emerald-600" : "text-muted-foreground",
+      color: stats.pendingPayoutsCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.pendingPayoutsCount > 0 ? "bg-emerald-100 text-emerald-900" : "bg-muted text-muted-foreground",
     },
     {
@@ -96,7 +96,7 @@ async function DashboardStats() {
       description: "Background jobs exhausted max retry attempts",
       href: "/admin/jobs",
       icon: Flame,
-      color: stats.deadJobsCount > 0 ? "text-destructive" : "text-muted-foreground",
+      color: stats.deadJobsCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.deadJobsCount > 0 ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
     },
     {
@@ -105,7 +105,7 @@ async function DashboardStats() {
       description: "SMS, WhatsApp, or Push deliveries that failed",
       href: "/admin/jobs?tab=notifications",
       icon: BellOff,
-      color: stats.failedNotificationsCount > 0 ? "text-amber-600" : "text-muted-foreground",
+      color: stats.failedNotificationsCount > 0 ? "text-foreground" : "text-muted-foreground",
       badgeColor: stats.failedNotificationsCount > 0 ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground",
     },
   ];

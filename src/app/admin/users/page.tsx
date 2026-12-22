@@ -221,9 +221,9 @@ function UsersContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Users Management</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Users Management</h1>
           <p className="text-muted-foreground text-sm">
-            Search user profiles, manage host verification (FR-11), and administer account suspensions (FR-13).
+            Search user profiles, manage host verification, and administer account suspensions.
           </p>
         </div>
       </div>
@@ -404,7 +404,7 @@ function UsersContent() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className={isSuspended ? "text-emerald-600" : "text-destructive"}
+                            className={isSuspended ? "text-emerald-700" : "text-destructive"}
                             onClick={() => setSuspendTarget(u)}
                             title={isSuspended ? "Reactivate User" : "Suspend User"}
                             aria-label={isSuspended ? `Reactivate ${u.name || u.id}` : `Suspend ${u.name || u.id}`}
@@ -468,7 +468,7 @@ function UsersContent() {
               {/* Profile summary */}
               <div className="rounded-xl border bg-muted/30 p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-base">{detail.user.name || "Unnamed user"}</h3>
+                  <h2 className="font-semibold text-base">{detail.user.name || "Unnamed user"}</h2>
                   <StatusBadge status={detail.user.suspendedAt ? "SUSPENDED" : "ACTIVE"} />
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
@@ -490,13 +490,13 @@ function UsersContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-                    <h3 className="font-semibold text-sm">Host Verification Status</h3>
+                    <h2 className="font-semibold text-sm">Host Verification Status</h2>
                   </div>
                   <StatusBadge status={detail.user.hostVerificationStatus} />
                 </div>
                 <p className="text-muted-foreground text-xs leading-relaxed">
                   Host verification confirms submitted document identity only. It does <strong>not</strong> imply
-                  or constitute any guarantee of space quality, safety, security, or host reliability (FR-11).
+                  or constitute any guarantee of space quality, safety, security, or host reliability.
                 </p>
               </div>
 
@@ -504,7 +504,7 @@ function UsersContent() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Car className="size-4 text-muted-foreground" aria-hidden="true" />
-                  <h3 className="font-semibold text-sm">Registered Vehicles ({detail.vehicles.length})</h3>
+                  <h2 className="font-semibold text-sm">Registered Vehicles ({detail.vehicles.length})</h2>
                 </div>
                 {detail.vehicles.length === 0 ? (
                   <p className="text-xs text-muted-foreground">No vehicles registered.</p>
@@ -524,7 +524,7 @@ function UsersContent() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />
-                  <h3 className="font-semibold text-sm">Recent Bookings ({detail.bookings.length})</h3>
+                  <h2 className="font-semibold text-sm">Recent Bookings ({detail.bookings.length})</h2>
                 </div>
                 {detail.bookings.length === 0 ? (
                   <p className="text-xs text-muted-foreground">No bookings recorded.</p>
@@ -555,7 +555,7 @@ function UsersContent() {
         open={Boolean(verifyTarget)}
         onOpenChange={(open) => !open && setVerifyTarget(null)}
         title={`Verify Host: ${verifyTarget?.name || verifyTarget?.email || verifyTarget?.id.slice(0, 8)}`}
-        description="Verify or reject host identity documentation. Verification confirms identity documents only and carries no quality guarantee (FR-11)."
+        description="Verify or reject host identity documentation. Verification confirms identity documents only and carries no quality guarantee."
         confirmLabel={verifyDecision === "VERIFIED" ? "Approve Verification" : "Reject Verification"}
         variant={verifyDecision === "VERIFIED" ? "default" : "destructive"}
         isSubmitting={isVerifying}
@@ -604,7 +604,7 @@ function UsersContent() {
         description={
           suspendTarget?.suspendedAt
             ? "Lifting suspension will restore account access and allow the user to sign in."
-            : "Suspending this user will immediately invalidate all active sessions, sign them out everywhere, and restrict access across the entire platform (FR-13)."
+            : "Suspending this user will immediately invalidate all active sessions, sign them out everywhere, and restrict access across the entire platform."
         }
         confirmLabel={suspendTarget?.suspendedAt ? "Reactivate Account" : "Suspend Account"}
         variant={suspendTarget?.suspendedAt ? "default" : "destructive"}

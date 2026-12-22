@@ -37,9 +37,9 @@ async function AdminAuthBoundary({ children }: { children: React.ReactNode }) {
             <ShieldCheck className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight">ParkShare Admin</h1>
+            <p className="text-xl font-bold tracking-tight">ParkShare Admin</p>
             <p className="text-muted-foreground text-xs">
-              Operations, moderation & financial administration (FR-13)
+              Operations, moderation and financial administration
             </p>
           </div>
         </div>
@@ -49,7 +49,7 @@ async function AdminAuthBoundary({ children }: { children: React.ReactNode }) {
           </span>
           <Link
             href="/"
-            className="text-primary hover:underline font-medium"
+            className="text-primary inline-flex min-h-11 items-center font-medium hover:underline"
           >
             ← Back to App
           </Link>

@@ -158,9 +158,9 @@ function ListingsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Listings Management</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Listings Management</h1>
           <p className="text-muted-foreground text-sm">
-            Inspect all listings (including private addresses) and manage moderation suspensions (FR-13).
+            Inspect all listings (including private addresses) and manage moderation suspensions.
           </p>
         </div>
       </div>
@@ -300,7 +300,7 @@ function ListingsContent() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className={isSuspended ? "text-emerald-600" : "text-destructive"}
+                            className={isSuspended ? "text-emerald-700" : "text-destructive"}
                             onClick={() => setSuspendTarget(l)}
                             title={isSuspended ? "Unsuspend Listing" : "Suspend Listing"}
                             aria-label={isSuspended ? `Unsuspend ${l.title}` : `Suspend ${l.title}`}
@@ -361,7 +361,7 @@ function ListingsContent() {
             <div className="space-y-5 text-sm">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-bold">{selectedListing.title}</h3>
+                  <h2 className="text-lg font-bold">{selectedListing.title}</h2>
                   <p className="text-muted-foreground text-xs">{selectedListing.description}</p>
                 </div>
                 <StatusBadge status={selectedListing.status} />
@@ -458,7 +458,7 @@ function ListingsContent() {
         description={
           suspendTarget?.status === "SUSPENDED"
             ? "Unsuspending this listing will return it to published status and restore it to search results."
-            : "Suspending this listing immediately removes it from public search and prevents new bookings. Existing booking history remains intact (FR-13)."
+            : "Suspending this listing immediately removes it from public search and prevents new bookings. Existing booking history remains intact."
         }
         confirmLabel={suspendTarget?.status === "SUSPENDED" ? "Restore to Search" : "Suspend Listing"}
         variant={suspendTarget?.status === "SUSPENDED" ? "default" : "destructive"}

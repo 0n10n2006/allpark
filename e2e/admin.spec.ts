@@ -49,9 +49,9 @@ test.describe("Admin Console UI (FR-13)", () => {
     await signIn(context, { roles: ["ADMIN"] });
     await page.goto("/admin");
 
-    await expect(page.getByRole("heading", { name: "ParkShare Admin", level: 1 })).toBeVisible();
+    await expect(page.getByText("ParkShare Admin", { exact: true })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Operations Dashboard", level: 2 }),
+      page.getByRole("heading", { name: "Operations Dashboard", level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("Open Disputes")).toBeVisible();
     await expect(page.getByText("Pending Verifications")).toBeVisible();

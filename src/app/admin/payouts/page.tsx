@@ -28,6 +28,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollRegion } from "@/components/admin/scroll-region";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ActionDialog } from "@/components/admin/action-dialog";
 import { EmptyState } from "@/components/common/empty-state";
@@ -263,9 +264,9 @@ function PayoutsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Host Payouts & Financial Reconciliation</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Host Payouts & Financial Reconciliation</h1>
           <p className="text-muted-foreground text-sm">
-            Create host payouts from payable completed bookings, record bank transfer references (mark-paid), and inspect reconciliation discrepancies (FR-06 / FR-13).
+            Create host payouts from payable completed bookings, record bank transfer references (mark-paid), and inspect reconciliation discrepancies.
           </p>
         </div>
         <Button
@@ -358,7 +359,8 @@ function PayoutsContent() {
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl border bg-card">
-                <Table>
+                <ScrollRegion label="Payouts table">
+                  <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Host ID</TableHead>
@@ -404,7 +406,7 @@ function PayoutsContent() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="text-emerald-600 hover:text-emerald-700 hover:border-emerald-600"
+                                className="text-emerald-700 hover:text-emerald-800 hover:border-emerald-700"
                                 onClick={() => {
                                   setMarkPaidTarget(p);
                                   setProviderRef("");
@@ -428,7 +430,8 @@ function PayoutsContent() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                  </Table>
+                </ScrollRegion>
               </div>
 
               {/* Pagination */}
@@ -500,7 +503,7 @@ function PayoutsContent() {
           {/* Host Payable Summary Table */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">Hosts Payable Summary</h3>
+              <h2 className="font-semibold text-sm">Hosts Payable Summary</h2>
               <Button
                 variant="ghost"
                 size="sm"
@@ -519,7 +522,8 @@ function PayoutsContent() {
               <p className="text-xs text-muted-foreground">No host balances found.</p>
             ) : (
               <div className="rounded-xl border bg-card">
-                <Table>
+                <ScrollRegion label="Hosts payable table">
+                  <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Host ID</TableHead>
@@ -549,7 +553,7 @@ function PayoutsContent() {
                         <TableCell className="text-xs font-bold">
                           {formatINR(h.outstandingPaise)}
                         </TableCell>
-                        <TableCell className="text-xs font-extrabold text-emerald-600">
+                        <TableCell className="text-xs font-extrabold text-emerald-700">
                           {formatINR(h.payablePaise)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -567,7 +571,8 @@ function PayoutsContent() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                  </Table>
+                </ScrollRegion>
               </div>
             )}
           </div>

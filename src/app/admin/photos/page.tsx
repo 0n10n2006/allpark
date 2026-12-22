@@ -135,9 +135,9 @@ function PhotosContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Photo Moderation Queue</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Photo Moderation Queue</h1>
           <p className="text-muted-foreground text-sm">
-            Review uploaded listing photos before or after publication. Approve clean photos or reject inappropriate images with required audit reasons (FR-02 / FR-13).
+            Review uploaded listing photos before or after publication. Approve clean photos or reject inappropriate images with required audit reasons.
           </p>
         </div>
       </div>
@@ -315,12 +315,12 @@ function PhotosContent() {
         description={
           moderateDecision === "APPROVED"
             ? "Approving this photo will make it visible to public search and renter listings."
-            : "Rejecting this photo will hide it from public search and renter listings (PRD FR-02)."
+            : "Rejecting this photo will hide it from public search and renter listings."
         }
         confirmLabel={moderateDecision === "APPROVED" ? "Approve" : "Reject"}
         variant={moderateDecision === "APPROVED" ? "default" : "destructive"}
         isSubmitting={isModerating}
-        reasonLabel="Audit Reason (Required for FR-13 compliance)"
+        reasonLabel="Reason (required, saved to the audit log)"
         reasonPlaceholder={
           moderateDecision === "APPROVED"
             ? "e.g., Image matches listing description, clear parking space shown."

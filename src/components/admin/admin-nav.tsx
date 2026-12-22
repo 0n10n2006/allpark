@@ -42,7 +42,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label="Admin console navigation" className="w-full">
-      <ul className="flex flex-row flex-wrap gap-1 md:flex-col">
+      <ul className="-mx-1 flex flex-row gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
         {ADMIN_NAV_ITEMS.map((item) => {
           const isActive = item.exact
             ? pathname === item.href
@@ -50,10 +50,10 @@ export function AdminNav() {
           const Icon = item.icon;
 
           return (
-            <li key={item.href}>
+            <li key={item.href} className="shrink-0">
               <Link
                 href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap font-medium transition-colors ${
                   isActive
                     ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"

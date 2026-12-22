@@ -141,9 +141,9 @@ function ReportsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Reports Moderation Queue</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Reports Moderation Queue</h1>
           <p className="text-muted-foreground text-sm">
-            Review user-submitted reports for fraud, inaccuracies, or safety issues. Take corrective action or dismiss with audit reasons (FR-11 / FR-13).
+            Review user-submitted reports for fraud, inaccuracies, or safety issues. Take corrective action or dismiss with audit reasons.
           </p>
         </div>
       </div>

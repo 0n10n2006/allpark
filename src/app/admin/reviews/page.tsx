@@ -130,9 +130,9 @@ function ReviewsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Review Moderation Queue</h2>
+          <h1 className="text-2xl font-bold tracking-tight">Review Moderation Queue</h1>
           <p className="text-muted-foreground text-sm">
-            Moderate submitted reviews with comments before publication. Approve clean feedback or reject abusive content with required audit reasons (FR-11 / FR-13).
+            Moderate submitted reviews with comments before publication. Approve clean feedback or reject abusive content with required audit reasons.
           </p>
         </div>
       </div>
@@ -248,7 +248,7 @@ function ReviewsContent() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-emerald-600 hover:text-emerald-700"
+                          className="text-emerald-700 hover:text-emerald-800"
                           onClick={() => handleOpenModerate(rev, "APPROVED")}
                           title="Approve Review"
                           aria-label={`Approve review for ${rev.listingTitle}`}

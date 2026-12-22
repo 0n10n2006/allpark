@@ -71,7 +71,7 @@ export function SiteNavigation() {
         aria-label="Primary navigation"
         className="border-border bg-background fixed inset-x-0 bottom-0 z-20 border-t md:hidden"
       >
-        <div className="mx-auto flex max-w-lg items-stretch">
+        <div className="mx-auto flex h-14 max-w-lg items-stretch">
           <NavigationLinks mobile />
         </div>
       </nav>
